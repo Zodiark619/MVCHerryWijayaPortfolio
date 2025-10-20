@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using MVCModels;
 using System;
@@ -39,7 +40,49 @@ namespace MVCDataAccess.Data
                     Name="Silver"
                 }
                 );
+            var adminRoleId = "1";
+            var userRoleId = "2";
 
+            builder.Entity<IdentityRole>().HasData(
+                new IdentityRole
+                {
+                    Id = adminRoleId,
+                    Name = "Admin",
+                    NormalizedName = "ADMIN"
+                },
+                new IdentityRole
+                {
+                    Id = userRoleId,
+                    Name = "User",
+                    NormalizedName = "USER"
+                }
+            );
+
+            // 2️⃣ Seed Admin User
+            var adminId = "100";
+            var adminEmail = "admin@site.com";
+            var hasher = new PasswordHasher<IdentityUser>();
+            var admin = new IdentityUser
+            {
+                Id = adminId,
+                UserName = adminEmail,
+                NormalizedUserName = adminEmail.ToUpper(),
+                Email = adminEmail,
+                NormalizedEmail = adminEmail.ToUpper(),
+                EmailConfirmed = true,
+                PasswordHash = hasher.HashPassword(null, "Admin123!")
+            };
+
+            builder.Entity<IdentityUser>().HasData(admin);
+
+            // 3️⃣ Assign Admin Role to that User
+            builder.Entity<IdentityUserRole<string>>().HasData(
+                new IdentityUserRole<string>
+                {
+                    RoleId = adminRoleId,
+                    UserId = adminId
+                }
+            );
 
         }
     }
